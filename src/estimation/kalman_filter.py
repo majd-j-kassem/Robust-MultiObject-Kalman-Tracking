@@ -1,6 +1,5 @@
 import numpy as np
 
-
 class KalmanFilter2D:
     """
     Simple 2D Kalman Filter for tracking moving objects.
@@ -36,9 +35,19 @@ class KalmanFilter2D:
         # Measurement noise covariance
         self.R = measurement_noise * np.eye(2)
 
+    def initialize(self, x0: float, y0: float):
+        """
+        Initialize the filter with the first measurement.
+        """
+        self.x[0] = x0
+        self.x[1] = y0
+        self.x[2] = 0.0  # initial vx
+        self.x[3] = 0.0  # initial vy
+        self.P = np.eye(4)
+
     def predict(self):
         """
-        Predict next state.
+        Predict the next state.
         """
         self.x = self.F @ self.x
         self.P = self.F @ self.P @ self.F.T + self.Q
@@ -50,13 +59,12 @@ class KalmanFilter2D:
         """
         z = np.array(measurement)
 
-        y = z - self.H @ self.x
-        S = self.H @ self.P @ self.H.T + self.R
-        K = self.P @ self.H.T @ np.linalg.inv(S)
+        y = z - self.H @ self.x          # innovation
+        S = self.H @ self.P @ self.H.T + self.R  # innovation covariance
+        K = self.P @ self.H.T @ np.linalg.inv(S) # Kalman gain
 
         I = np.eye(len(self.x))
         self.P = (I - K @ self.H) @ self.P
-
         self.x = self.x + K @ y
 
         return self.x

@@ -33,9 +33,7 @@ class MultiObjectTracker:
             obj_id = m["id"]
 
             # convert polar → cartesian
-            x = m["distance"] * np.cos(m["angle"])
-            y = m["distance"] * np.sin(m["angle"])
-
+            x, y = m["measurement"]
             kf = self._get_or_create_filter(obj_id, (x, y))
 
             kf.predict()
