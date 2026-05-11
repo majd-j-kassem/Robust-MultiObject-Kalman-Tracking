@@ -4,10 +4,6 @@ import numpy as np
 class DynamicObject:
     """
     Represents a moving object in 2D space.
-    Supports:
-    - Constant velocity motion
-    - Sudden acceleration changes
-    - Random maneuvering
     """
 
     def __init__(
@@ -19,40 +15,63 @@ class DynamicObject:
 
         self.object_id = object_id
 
-        self.position = np.array(initial_position, dtype=float)
-        self.velocity = np.array(initial_velocity, dtype=float)
+        self.position = np.array(
+            initial_position,
+            dtype=float,
+        )
 
-        self.history = [self.position.copy()]
+        self.velocity = np.array(
+            initial_velocity,
+            dtype=float,
+        )
+
+        # Save trajectory history
+        self.history = [
+            self.position.copy()
+        ]
 
     def update(self, dt: float):
         """
         Update object motion.
         """
 
-        # Random maneuver probability
+        # Random maneuvering
         if np.random.rand() < 0.05:
 
-            acceleration = np.random.uniform(-3, 3, size=2)
+            acceleration = np.random.uniform(
+                -3,
+                3,
+                size=2,
+            )
 
             self.velocity += acceleration * dt
 
-        # Limit maximum velocity
-        speed = np.linalg.norm(self.velocity)
+        # Speed limitation
+        speed = np.linalg.norm(
+            self.velocity
+        )
 
         max_speed = 15.0
 
         if speed > max_speed:
-            self.velocity = (self.velocity / speed) * max_speed
 
-        # Position update
-        self.position += self.velocity * dt
+            self.velocity = (
+                self.velocity / speed
+            ) * max_speed
 
-        # Save trajectory history
-        self.history.append(self.position.copy())
+        # Motion model
+        self.position += (
+            self.velocity * dt
+        )
+
+        # Save trajectory
+        self.history.append(
+            self.position.copy()
+        )
 
     def get_state(self):
         """
-        Return current object state.
+        Return object state.
         """
 
         return {

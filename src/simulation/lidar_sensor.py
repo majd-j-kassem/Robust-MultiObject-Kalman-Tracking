@@ -3,51 +3,47 @@ import numpy as np
 
 class LidarSensor:
     """
-    Simple 2D LiDAR-like sensor model.
-    Converts true positions into noisy polar measurements.
+    Simulated LiDAR sensor.
+    Produces noisy position measurements.
     """
 
     def __init__(
         self,
-        range_std: float = 0.5,
-        angle_std: float = 0.01,
-        max_range: float = 120.0,
+        noise_std: float = 1.0,
     ):
 
-        self.range_std = range_std
-        self.angle_std = angle_std
-        self.max_range = max_range
+        self.noise_std = noise_std
 
-    def sense(self, states, sensor_origin=np.array([0.0, 0.0])):
+    def measure(
+        self,
+        object_states,
+    ):
         """
-        Convert true states into noisy LiDAR measurements.
+        Generate noisy measurements.
         """
 
         measurements = []
 
-        for state in states:
+        for state in object_states:
 
-            pos = np.array(state["position"])
+            true_position = state[
+                "position"
+            ]
 
-            dx = pos[0] - sensor_origin[0]
-            dy = pos[1] - sensor_origin[1]
+            noise = np.random.normal(
+                loc=0,
+                scale=self.noise_std,
+                size=2,
+            )
 
-            distance = np.sqrt(dx**2 + dy**2)
-            angle = np.arctan2(dy, dx)
-
-            # ignore out of range
-            if distance > self.max_range:
-                continue
-
-            # add noise
-            noisy_distance = distance + np.random.normal(0, self.range_std)
-            noisy_angle = angle + np.random.normal(0, self.angle_std)
+            measured_position = (
+                true_position + noise
+            )
 
             measurements.append(
                 {
                     "id": state["id"],
-                    "distance": noisy_distance,
-                    "angle": noisy_angle,
+                    "measurement": measured_position,
                 }
             )
 
